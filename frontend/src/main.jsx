@@ -9,7 +9,8 @@ import AddSong from './pages/AddSong.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import MySets from './pages/MySets.jsx';
-import { SongList, SongLists } from './pages/SongLists.jsx';
+import SongLists from './pages/SongLists.jsx';
+import SongListDetail from './pages/SongListDetail.jsx';
 
 function SignedIn({ children }) {
   const { user, ready } = useAuth();
@@ -25,7 +26,9 @@ createRoot(document.getElementById('root')).render(
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/songs" element={<SongLists />} />
-          <Route path="/songs/:language/:genre" element={<SongList />} />
+          <Route path="/songs/list/:slug" element={<SongListDetail mode="collection" />} />
+          <Route path="/songs/:language" element={<SongListDetail mode="language" />} />
+          <Route path="/songs/:language/:genre" element={<SongListDetail mode="genre" />} />
           <Route path="/login" element={<Login />} />
           <Route path="/my-sets" element={<SignedIn><MySets /></SignedIn>} />
           <Route path="/add" element={<SignedIn><AddSong /></SignedIn>} />

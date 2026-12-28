@@ -1,33 +1,111 @@
 @import 'tailwindcss';
 
+:root {
+  --ink: #0b0c0e;
+  --surface: #14161a;
+  --surface-2: #1c1f26;
+  --line: #272b34;
+  --accent: #c8ff00;
+  --accent-rgb: 200 255 0;
+}
+
 @theme {
-  --color-ink: #070707;
-  --color-lime: #c8ff00;
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-panel: var(--surface);
+  --color-panel-hi: var(--surface-2);
+  --color-line: var(--line);
+  --color-lime: var(--accent);
   --font-display: 'Anton', 'Arial Narrow', Impact, sans-serif;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --animate-pop: pop 0.35s ease-out both;
-  --animate-ticker: ticker 16s linear infinite;
+  --animate-pop: pop 0.25s ease-out both;
+  --animate-ticker: ticker 20s linear infinite;
 }
 
 @keyframes pop {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes ticker {
   to { transform: translateX(-50%); }
 }
-
-@layer base {
-  html { background: var(--color-ink); color: white; color-scheme: dark; }
-  body { font-family: var(--font-sans); min-height: 100dvh; }
-  button:not(:disabled), a { cursor: pointer; }
-  :focus-visible { outline: 3px solid var(--color-lime); outline-offset: 3px; }
+@keyframes eqBounce {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
 }
 
-@utility display { font-family: var(--font-display); text-transform: uppercase; }
+@layer base {
+  html {
+    background-color: var(--ink);
+    color: #f4f5f6;
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    background-color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled), a { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: var(--accent); color: var(--ink); }
+}
 
-/* Keep the video above the bottom bar on short screens. */
-.deck-video { max-height: max(12.5rem, calc(100dvh - 34rem)); }
-.deck-video iframe { width: 100%; height: 100%; display: block; }
+/* Clean dark scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0b0c0e; }
+::-webkit-scrollbar-thumb { background: #2c313c; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #434a59; }
+
+@utility display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.015em; }
+
+/* Solid studio hardware panels — crisp borders, zero fake blur/glow */
+@utility panel {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+}
+
+@utility panel-strong {
+  background-color: #101216;
+  border: 1px solid var(--line);
+}
+
+/* Animated equalizer bars for active live indicators */
+.eq-bar {
+  display: inline-block;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+.eq-bar:nth-child(2) { animation-delay: 0.2s; animation-duration: 0.75s; }
+.eq-bar:nth-child(3) { animation-delay: 0.4s; animation-duration: 1.05s; }
+.eq-bar:nth-child(4) { animation-delay: 0.15s; animation-duration: 0.82s; }
+
+/* Ticker soft edge fade */
+.ticker-mask {
+  mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+}
+
+/* Hide scrollbars on horizontal filter rails while keeping scroll. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* True 16:9 stacked deck video stage with no black sidebars or vertical clipping. */
+.deck-stage {
+  position: relative;
+  width: 100%;
+  max-width: calc((100dvh - 15rem) * 16 / 9);
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+}
+.deck-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.deck-video iframe { width: 100%; height: 100%; display: block; border: 0; pointer-events: none; }
+.deck-stage:fullscreen { max-width: none; max-height: none; border-radius: 0; background: #000; }
+.deck-stage:fullscreen .deck-video { width: 100vw; height: 100vh; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }

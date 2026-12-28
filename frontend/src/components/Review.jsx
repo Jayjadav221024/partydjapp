@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { clock, describe } from '../lib/options.js';
+import { clock, describe, shuffle } from '../lib/options.js';
 import SongSearch from './SongSearch.jsx';
-import { BigButton, EnergyBars, Header, Page, Pill, Title } from './ui.jsx';
+import { BigButton, EnergyBars, Header, Page, Pill, Title, ytThumb } from './ui.jsx';
 
 const move = (list, from, to) => {
   if (to < 0 || to >= list.length || from === to) return list;
@@ -28,17 +28,39 @@ export default function Review({ answers, songs, setSongs, onPlay, onBack }) {
   return (
     <Page>
       <Header />
-      <button type="button" onClick={onBack} className="display mb-3 text-2xl text-white/60 hover:text-white">← Change answers</button>
-      <Title sub={`${describe(answers)} · ${songs.length} songs, and more keep coming`}>Your set is ready</Title>
-      <Pill onClick={() => setSearching(true)}>+ Add a song</Pill>
-      <ol className="mt-6" onPointerMove={onDrag} onPointerUp={() => setDragging(null)} onPointerCancel={() => setDragging(null)}>
+      <button
+        type="button"
+        onClick={onBack}
+        className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3.5 py-1.5 text-sm font-medium text-white/80 transition-colors hover:border-white/35 hover:text-white"
+      >
+        ← Change answers
+      </button>
+      <Title eyebrow={`${songs.length} tracks queued`} sub={`${describe(answers)} — drag rows to reorder before playing.`}>
+        Your set is ready
+      </Title>
+      <div className="mb-6 flex flex-wrap gap-2.5">
+        <Pill active onClick={() => setSearching(true)}>+ Add a song</Pill>
+        <Pill disabled={songs.length < 2} onClick={() => setSongs(shuffle(songs))}>Shuffle order</Pill>
+      </div>
+
+      <ol
+        className="panel divide-y divide-line overflow-hidden rounded-2xl"
+        onPointerMove={onDrag}
+        onPointerUp={() => setDragging(null)}
+        onPointerCancel={() => setDragging(null)}
+      >
         {songs.map((s, i) => (
-          <li key={s._id} data-row={i}
-            className={`flex items-center gap-3 border-b-2 border-white/10 py-3 md:gap-6 ${dragging === i ? 'bg-white/10' : ''}`}>
+          <li
+            key={s._id}
+            data-row={i}
+            className={`flex items-center gap-3 px-4 py-3 transition-colors md:gap-4 md:px-5 ${
+              dragging === i ? 'bg-lime/15' : 'hover:bg-panel-hi'
+            }`}
+          >
             <button
               type="button"
               aria-label={`Move ${s.title}. Use the up and down arrow keys.`}
-              className="touch-none px-2 py-3 text-2xl leading-none text-white/50 select-none"
+              className="cursor-grab touch-none px-1.5 py-2 text-xl leading-none text-white/40 select-none hover:text-lime active:cursor-grabbing"
               onPointerDown={(e) => {
                 e.currentTarget.releasePointerCapture?.(e.pointerId);
                 setDragging(i);
@@ -49,26 +71,58 @@ export default function Review({ answers, songs, setSongs, onPlay, onBack }) {
                 e.preventDefault();
                 setSongs(move(songs, i, i + step));
               }}
-            >⠿</button>
-            <span className="display w-7 text-2xl text-white/40">{i + 1}</span>
+            >
+              ⠿
+            </button>
+            <span className="hidden w-6 text-center text-sm font-semibold tabular-nums text-white/40 sm:inline">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <img
+              src={ytThumb(s.videoId)}
+              alt=""
+              loading="lazy"
+              className="hidden h-12 w-20 shrink-0 rounded-lg bg-ink object-cover sm:block"
+            />
             <div className="min-w-0 flex-1">
-              <p className="display truncate text-2xl md:text-3xl">{s.title}</p>
-              <p className="truncate text-white/60">{s.artists.join(', ')}</p>
+              <p className="display truncate text-xl leading-tight md:text-2xl">{s.title}</p>
+              <p className="truncate text-sm text-white/55">{s.artists.join(', ')}</p>
             </div>
-            <span className="hidden sm:block"><EnergyBars value={s.energy} /></span>
-            <span className="display hidden w-28 text-right text-xl text-white/60 sm:block">{clock(s.cueIn)}–{clock(s.cueOut)}</span>
-            <button type="button" aria-label={`Remove ${s.title}`} onClick={() => setSongs(songs.filter((x) => x !== s))}
-              className="size-12 shrink-0 rounded-2xl border-2 border-white/25 text-xl hover:border-white">✕</button>
+            <span className="hidden md:block">
+              <EnergyBars value={s.energy} compact />
+            </span>
+            <span className="hidden w-24 text-right text-xs font-semibold tabular-nums text-lime sm:block">
+              {clock(s.cueIn)}–{clock(s.cueOut)}
+            </span>
+            <button
+              type="button"
+              aria-label={`Remove ${s.title}`}
+              onClick={() => setSongs(songs.filter((x) => x !== s))}
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-line bg-ink text-sm text-white/70 transition-colors hover:border-red-400 hover:text-red-300"
+            >
+              ✕
+            </button>
           </li>
         ))}
       </ol>
-      {!songs.length && <p className="mt-6 text-xl text-white/60">No songs match those answers. Go back and pick more languages or styles.</p>}
-      <div className="fixed inset-x-0 bottom-0 z-10 bg-linear-to-t from-ink via-ink/90 to-transparent px-5 pt-8 pb-5 md:px-10">
-        <BigButton disabled={!songs.length} onClick={onPlay} className="mx-auto block w-full max-w-6xl">Start the party</BigButton>
+
+      {!songs.length && (
+        <div className="panel mt-6 rounded-2xl p-8 text-center">
+          <p className="display text-2xl">No songs match those answers</p>
+          <p className="mt-2 text-white/60">Go back and pick more languages or styles.</p>
+        </div>
+      )}
+
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/95 px-4 py-4 md:px-8">
+        <BigButton disabled={!songs.length} onClick={onPlay} className="mx-auto block w-full max-w-6xl">
+          Start the party →
+        </BigButton>
       </div>
       {searching && (
-        <SongSearch title="Add a song" onClose={() => setSearching(false)}
-          onPick={(s) => setSongs([s, ...songs.filter((x) => x._id !== s._id)])} />
+        <SongSearch
+          title="Add a song"
+          onClose={() => setSearching(false)}
+          onPick={(s) => setSongs([s, ...songs.filter((x) => x._id !== s._id)])}
+        />
       )}
     </Page>
   );

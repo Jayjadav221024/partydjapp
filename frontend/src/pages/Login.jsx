@@ -28,8 +28,8 @@ export default function Login() {
   return (
     <Page className="max-w-xl">
       <Header />
-      <Title sub="Save your sets and add your own songs.">{isNew ? 'Create account' : 'Welcome back'}</Title>
-      <form onSubmit={submit} className="space-y-5">
+      <Title eyebrow="Account" sub="Save your sets and add your own tracks.">{isNew ? 'Create account' : 'Sign in'}</Title>
+      <form onSubmit={submit} className="panel space-y-5 rounded-2xl p-6 md:p-7">
         {isNew && <Field label="Name" name="name" autoComplete="name" required maxLength={60} />}
         <Field label="Email" name="email" type="email" autoComplete="email" required />
         <Field label="Password" name="password" type="password" required minLength={isNew ? 8 : undefined}
@@ -37,7 +37,7 @@ export default function Login() {
         <ErrorText>{error}</ErrorText>
         <BigButton type="submit" disabled={busy} className="w-full">{isNew ? 'Sign up' : 'Sign in'}</BigButton>
       </form>
-      <button type="button" onClick={() => { setMode(isNew ? 'login' : 'register'); setError(''); }} className="mt-6 text-lg text-white/60 underline">
+      <button type="button" onClick={() => { setMode(isNew ? 'login' : 'register'); setError(''); }} className="mt-5 text-sm text-white/60 underline hover:text-white">
         {isNew ? 'I already have an account' : 'Create a new account'}
       </button>
     </Page>

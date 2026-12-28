@@ -13,7 +13,9 @@ export default function Home() {
   const preset = useLocation().state;
   const [answers, setAnswers] = useState(preset?.answers ?? EMPTY);
   const [songs, setSongs] = useState(() => withMyCues(preset?.songs ?? []));
-  const [phase, setPhase] = useState(preset?.songs ? 'review' : 'wizard');
+  const [phase, setPhase] = useState(
+    preset?.songs?.length ? (preset.startNow ? 'player' : 'review') : 'wizard'
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
