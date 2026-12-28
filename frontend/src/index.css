@@ -33,6 +33,32 @@
   0%, 100% { transform: scaleY(0.28); }
   50% { transform: scaleY(1); }
 }
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes wavePulse {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes scanSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+
+.vinyl-spin { animation: spinSlow 14s linear infinite; }
+.auth-bg {
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(48rem 32rem at 14% 20%, rgb(var(--accent-rgb) / 0.14), transparent 62%),
+    radial-gradient(36rem 26rem at 88% 82%, rgb(var(--accent-rgb) / 0.07), transparent 65%),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+.auth-wave-bar {
+  transform-origin: center;
+  animation: wavePulse 1.6s ease-in-out infinite;
+}
+.auth-scan { animation: scanSweep 3.8s ease-in-out infinite; }
 
 @layer base {
   html {
