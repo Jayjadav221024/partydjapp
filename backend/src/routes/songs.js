@@ -5,6 +5,7 @@ import SongRequest from '../models/SongRequest.js';
 import { requireUser } from '../middleware/auth.js';
 import { lookupVideo, parseVideoId } from '../services/youtube.js';
 import { median } from '../services/setBuilder.js';
+import { buildCatalog, getCollection } from '../services/collections.js';
 
 const router = Router();
 
@@ -13,43 +14,58 @@ export const visibleTo = (userId) => ({ addedBy: { $in: userId ? [null, userId] 
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Languages, genres and artists with song counts. */
+const SORTS = {
+  energy_desc: { energy: -1, title: 1 },
+  energy_asc: { energy: 1, title: 1 },
+  title_asc: { title: 1 },
+  newest: { createdAt: -1, title: 1 },
+};
+
+/** Languages, genres, curated collections and artists with song counts. */
 router.get('/catalog', async (req, res) => {
-  const songs = await Song.find(visibleTo(req.userId)).select('language genres artists').lean();
-  const languages = new Map();
-  const artists = new Map();
-  for (const song of songs) {
-    const lang = languages.get(song.language) ?? { name: song.language, count: 0, genres: {} };
-    lang.count += 1;
-    for (const g of song.genres) lang.genres[g] = (lang.genres[g] ?? 0) + 1;
-    languages.set(song.language, lang);
-    for (const name of song.artists) {
-      const artist = artists.get(name) ?? { name, count: 0, languages: [] };
-      artist.count += 1;
-      if (!artist.languages.includes(song.language)) artist.languages.push(song.language);
-      artists.set(name, artist);
-    }
-  }
-  const byCount = (a, b) => b.count - a.count || a.name.localeCompare(b.name);
-  res.json({
-    languages: [...languages.values()].sort(byCount).map((l) => ({
-      ...l,
-      genres: Object.entries(l.genres).map(([name, count]) => ({ name, count })).sort(byCount),
-    })),
-    artists: [...artists.values()].sort(byCount),
-  });
+  const songs = await Song.find(visibleTo(req.userId))
+    .select('videoId title language genres artists energy cueIn cueOut')
+    .lean();
+  res.json(buildCatalog(songs));
 });
 
 router.get('/', async (req, res) => {
   const filter = visibleTo(req.userId);
-  const { q, language, genre } = req.query;
-  if (typeof language === 'string') filter.language = language;
-  if (typeof genre === 'string') filter.genres = genre;
+  const { q, language, genre, artist, minEnergy, maxEnergy, collection, sort } = req.query;
+  if (typeof language === 'string' && language.trim()) filter.language = language;
+  if (typeof genre === 'string' && genre.trim()) filter.genres = genre;
+  if (typeof artist === 'string' && artist.trim()) filter.artists = artist;
+
+  const minE = minEnergy !== '' && minEnergy != null ? Number(minEnergy) : NaN;
+  const maxE = maxEnergy !== '' && maxEnergy != null ? Number(maxEnergy) : NaN;
+  if (Number.isFinite(minE) || Number.isFinite(maxE)) {
+    filter.energy = {};
+    if (Number.isFinite(minE)) filter.energy.$gte = Math.max(1, Math.min(10, minE));
+    if (Number.isFinite(maxE)) filter.energy.$lte = Math.max(1, Math.min(10, maxE));
+  }
+
   if (typeof q === 'string' && q.trim()) {
     const rx = new RegExp(escapeRegex(q.trim().slice(0, 60)), 'i');
-    filter.$or = [{ title: rx }, { artists: rx }];
+    filter.$or = [{ title: rx }, { artists: rx }, { language: rx }, { genres: rx }];
   }
-  res.json({ songs: await Song.find(filter).sort({ energy: -1, title: 1 }).limit(200).lean() });
+
+  const sortOrder = SORTS[sort] ?? SORTS.energy_desc;
+  let songs = await Song.find(filter).sort(sortOrder).limit(200).lean();
+
+  if (typeof collection === 'string' && collection.trim()) {
+    const found = getCollection(collection);
+    if (!found) return res.status(404).json({ error: 'Collection not found.' });
+    songs = songs.filter(found.match);
+  }
+
+  if (sort === 'artist_asc') {
+    songs.sort(
+      (a, b) =>
+        (a.artists[0] ?? '').localeCompare(b.artists[0] ?? '') || a.title.localeCompare(b.title)
+    );
+  }
+
+  res.json({ songs });
 });
 
 /** Add a song to your own library from a YouTube link. */

@@ -29,7 +29,7 @@
 | 📝 **Your set, your order** | Reorder, remove or add songs before you start. Swap the next song while it plays. |
 | 💾 **Accounts** | Sign in to save sets and add your own songs from YouTube. |
 
-The starter library has **88 songs** in Hindi, Punjabi, Gujarati, Marathi, Tamil, Telugu and English.
+The starter library has **256 songs** across Hindi, Punjabi, Gujarati, Marathi, Tamil, Telugu, Malayalam, Haryanvi, Bhojpuri, Rajasthani, Bengali, Kannada, Korean, Spanish, English and Other — covering Party, Dance, Pop, Romantic, Wedding, Garba, Folk, Lavani, Kuthu, Mass, Melody, Retro, EDM, Hip-Hop, Desi Hip-Hop, Rock, Indie, R&B, Lo-Fi, Devotional, K-Pop, Latin, Afrobeats, Instrumental, Sufi, Sad, Gym, Love and Other.
 
 ## 🚀 Quick start
 
